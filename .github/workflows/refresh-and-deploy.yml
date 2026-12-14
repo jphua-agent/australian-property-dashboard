@@ -1,0 +1,94 @@
+name: Refresh Property Data & Deploy Dashboard
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Weekly on Monday at 03:00 UTC (13:00 AEST / 14:00 AEDT)
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      refresh_data:
+        description: "Re-download latest NSW, VIC & SA government datasets"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Refresh NSW, VIC & SA open datasets
+        if: >-
+          github.event_name == 'schedule' ||
+          (github.event_name == 'workflow_dispatch' && inputs.refresh_data != false) ||
+          hashFiles('data/processed/dashboard_data.json') == ''
+        run: python -m pipeline.run --refresh
+
+      - name: Run pipeline and data-integrity tests
+        run: pytest -v
+
+      - name: Commit updated processed datasets
+        if: >-
+          github.event_name == 'schedule' ||
+          (github.event_name == 'workflow_dispatch' && inputs.refresh_data != false)
+        run: |
+          if [[ -n "$(git status --porcelain data/processed/)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/processed/
+            git commit -m "chore(data): refresh NSW, VIC & SA government datasets [skip ci]"
+            git push
+          else
+            echo "No data changes detected."
+          fi
+
+      - name: Stage static GitHub Pages bundle
+        run: |
+          rm -rf _site
+          mkdir -p _site/data/processed
+          cp -r web/* _site/
+          cp data/processed/dashboard_data.json _site/data/processed/
+          cp data/processed/metadata.json _site/data/processed/
+          cp data/processed/suburb_prices.csv _site/data/processed/
+          touch _site/.nojekyll
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

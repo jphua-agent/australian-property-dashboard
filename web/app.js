@@ -927,17 +927,28 @@ function bindEvents() {
   });
 }
 
+async function fetchDashboardData() {
+  const candidates = [
+    "./data/processed/dashboard_data.json",
+    "../data/processed/dashboard_data.json",
+  ];
+  let lastError = null;
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.json();
+      lastError = new Error(`HTTP ${res.status} (${url})`);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError || new Error("Unable to load dashboard_data.json");
+}
+
 async function init() {
   bindEvents();
   try {
-    let payload;
-    if (window.__EMBEDDED_DASHBOARD_DATA__) {
-      payload = window.__EMBEDDED_DASHBOARD_DATA__;
-    } else {
-      const res = await fetch("../data/processed/dashboard_data.json");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      payload = await res.json();
-    }
+    const payload = window.__EMBEDDED_DASHBOARD_DATA__ || (await fetchDashboardData());
 
     state.raw = payload;
     const totalSuburbs = Object.values(payload.meta.unique_suburbs || {}).reduce(

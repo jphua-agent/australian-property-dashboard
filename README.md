@@ -2,6 +2,9 @@
 
 Track Australian residential sale prices by suburb using **100% free, open government Valuer-General data** across **New South Wales**, **Victoria**, and **South Australia**.
 
+- **Live Dashboard (GitHub Pages):** https://jphua-agent.github.io/australian-property-dashboard/
+- **Automated Updates:** Refreshed weekly via [`.github/workflows/refresh-and-deploy.yml`](.github/workflows/refresh-and-deploy.yml) (and on-demand via `workflow_dispatch`).
+
 ## Data Sources & Attribution
 
 | State | Authority | Coverage | Granularity | Access Method | Licence |
