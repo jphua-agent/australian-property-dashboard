@@ -1,0 +1,88 @@
+{
+  "generated_at": "2026-12-14T11:58:04Z",
+  "total_records": 154528,
+  "total_series": 13416,
+  "unique_suburbs": {
+    "NSW": 3150,
+    "SA": 430,
+    "VIC": 807
+  },
+  "sources": {
+    "NSW": {
+      "name": "Valuation NSW (Valuer General NSW) Bulk Property Sales Information",
+      "access_via": "nswpropertysalesdata.com (cleaned community CSV pipeline)",
+      "official_url": "https://www.valuergeneral.nsw.gov.au/design/bulk_psi_content/bulk_psi",
+      "mirror_url": "https://nswpropertysalesdata.com/",
+      "license": "Creative Commons Attribution (Valuation NSW)",
+      "coverage": "All NSW suburbs \u2014 individual settled sales aggregated to annual & quarterly medians (houses, units, vacant land)",
+      "granularities": [
+        "annual",
+        "quarterly"
+      ],
+      "property_types": [
+        "house",
+        "unit",
+        "land"
+      ]
+    },
+    "VIC": {
+      "name": "Valuer-General Victoria \u2014 Victorian Property Sales Report",
+      "access_via": "publicdata.au (CC BY 4.0 republication of DataVic time series)",
+      "official_url": "https://discover.data.vic.gov.au/dataset/victorian-property-sales-report-median-house-by-suburb-time-series",
+      "mirror_url": "https://publicdata.au/d/vic-median-house-prices-by-suburb/",
+      "license": "CC BY 4.0 (Department of Transport and Planning, State of Victoria)",
+      "coverage": "All Victorian suburbs & towns \u2014 10+ year annual medians (houses, units, vacant land)",
+      "granularities": [
+        "annual"
+      ],
+      "property_types": [
+        "house",
+        "unit",
+        "land"
+      ]
+    },
+    "SA": {
+      "name": "South Australia Office of the Valuer-General \u2014 Metro Median House Sales",
+      "access_via": "Data.SA CKAN Open Data API (direct)",
+      "official_url": "https://data.sa.gov.au/data/dataset/metro-median-house-sales",
+      "mirror_url": "https://data.sa.gov.au/data/dataset/metro-median-house-sales",
+      "license": "CC BY 4.0 (Department for Housing and Urban Development, Government of South Australia)",
+      "coverage": "Metropolitan Adelaide suburbs \u2014 quarterly median house prices & sales counts (2015\u20132026) with derived annual rollups",
+      "granularities": [
+        "quarterly",
+        "annual"
+      ],
+      "property_types": [
+        "house"
+      ]
+    }
+  },
+  "ingestion_stats": {
+    "NSW": {
+      "source_file": "nsw-property-sales-data-updated20261116.csv",
+      "raw_transactions": 1542429,
+      "valid_residential_sales": 1333361,
+      "aggregated_records": 116744
+    },
+    "VIC": {
+      "versions": {
+        "house": "2026-09-29",
+        "unit": "2026-09-29",
+        "land": "2026-09-29"
+      },
+      "records_by_type": {
+        "house": 8739,
+        "unit": 5091,
+        "land": 2393
+      },
+      "aggregated_records": 16223
+    },
+    "SA": {
+      "files_processed": 47,
+      "failed_files": [],
+      "latest_quarter": "2026-Q3",
+      "quarterly_records": 17055,
+      "aggregated_records": 21561
+    }
+  }
+}
